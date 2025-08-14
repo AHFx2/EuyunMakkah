@@ -5,6 +5,7 @@ using EuyunMakkah.Domain.Entites;
 using EuyunMakkah.Domain.Enums;
 using EuyunMakkah.Domain.Shared.ErrorComponents;
 using EuyunMakkah.Service.DetectedImg.DTOs;
+using EuyunMakkah.Service.DetectedImg.Interfaces;
 using Mapster;
 namespace EuyunMakkah.Service.DetectedImg
 {
@@ -19,16 +20,17 @@ namespace EuyunMakkah.Service.DetectedImg
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<Result> AddAsync(AddDetectedImageDTO dto)
+        public async Task<Result<int>> AddAsync(AddDetectedImageDTO dto)
         {
             try
             {
-                await _detectedImageReposiotry.AddAsync(dto.Adapt<DetectedImage>());
-                return await _unitOfWork.SaveChangesAsync()? Result.Success() : Result.Failure(AppError.EfCore.CanNotSaveChanges);
+                var entity = dto.Adapt<DetectedImage>();
+                await _detectedImageReposiotry.AddAsync(entity);
+                return await _unitOfWork.SaveChangesAsync()? Result.Success(entity.Id) : Result.Failure<int>(AppError.EfCore.CanNotSaveChanges);
             }
             catch
             {
-                return Result.Failure(AppError.Common.Failure);
+                return Result.Failure<int>(AppError.Common.Failure);
             }
         }
 
@@ -98,6 +100,11 @@ namespace EuyunMakkah.Service.DetectedImg
             }
         }
 
-
+        public async Task<Result<GarbageRecordDTO>> GetGarbageRecordAsync(int id)
+        {
+            var result = await _detectedImageReposiotry.GetImageByIdAsync(id);
+            var record = result.Adapt<GarbageRecordDTO>();
+            return (result is not null) ? Result.Success(record) : Result.Failure<GarbageRecordDTO>(AppError.Common.NotFound);
+        }
     }
 }

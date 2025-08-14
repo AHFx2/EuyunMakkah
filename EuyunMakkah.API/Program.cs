@@ -1,5 +1,6 @@
 using EuyunMakkah.API.Extensions.DependencyInjection;
 using EuyunMakkah.API.Filters;
+using Microsoft.Extensions.DependencyInjection;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -18,6 +19,7 @@ builder.Services.AddInfrastructureServices(builder.Configuration);
 builder.Services.AddApplicationServices(builder.Configuration);
 
 
+builder.Services.AddSignalR();
 
 #region Cors Configuration
 builder.Services.AddCors(options =>

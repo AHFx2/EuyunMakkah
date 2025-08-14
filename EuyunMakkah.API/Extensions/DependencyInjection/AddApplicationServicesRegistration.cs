@@ -1,4 +1,5 @@
 ﻿using EuyunMakkah.Service.DetectedImg;
+using EuyunMakkah.Service.DetectedImg.Interfaces;
 using Mapster;
 
 namespace EuyunMakkah.API.Extensions.DependencyInjection

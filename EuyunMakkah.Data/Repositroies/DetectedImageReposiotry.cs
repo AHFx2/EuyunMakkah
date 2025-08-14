@@ -20,5 +20,10 @@ namespace EuyunMakkah.Data.Repositroies
             
             return image;
         }
+
+        public async Task<DetectedImage?> GetImageByIdAsync(int id)
+        {
+            return await _dbSet.FirstOrDefaultAsync(x => x.Id == id);
+        }
     }
 }

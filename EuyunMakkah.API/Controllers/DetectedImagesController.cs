@@ -1,7 +1,10 @@
 ﻿using Drosy.Api.Commons.Responses;
-using EuyunMakkah.Service.DetectedImg;
+using EuyunMakkah.API.Hubs;
 using EuyunMakkah.Service.DetectedImg.DTOs;
+using EuyunMakkah.Service.DetectedImg.Interfaces;
+using Mapster;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.SignalR;
 
 namespace EuyunMakkah.API.Controllers
 {
@@ -21,8 +24,10 @@ namespace EuyunMakkah.API.Controllers
         {
             var result = await _detectedImageService.AddAsync(dto);
             if (result.IsSuccess)
+            {
                 return ApiResponseFactory.SuccessResponse("DetectedImage Saved Sunccfully");
-
+            }
+            
             return ApiResponseFactory.BadRequestResponse("AddDetectedImage", result.Error.Message);
         }
 
@@ -48,6 +53,18 @@ namespace EuyunMakkah.API.Controllers
         }
 
         [HttpGet("records/{id:int}")]
+        public async Task<IActionResult> GetGarbageRecord(int id)
+        {
+            var result = await _detectedImageService.GetGarbageRecordAsync(id);
+
+            if (result.IsSuccess)
+                return ApiResponseFactory.SuccessResponse(result.Value);
+
+            return ApiResponseFactory.FromFailure(result, nameof(GetGarbageDetail));
+        }
+
+
+        [HttpGet("records/details/{id:int}")]
         public async Task<IActionResult> GetGarbageDetail(int id)
         {
             var result = await _detectedImageService.GetGarbageDetailByIdAsync(id);
