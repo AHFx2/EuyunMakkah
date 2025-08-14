@@ -1,0 +1,103 @@
+﻿using Drosy.Domain.Shared.ApplicationResults;
+using EuyunMakkah.Domain.Common.IRepositories;
+using EuyunMakkah.Domain.Common.IUnitOfWork;
+using EuyunMakkah.Domain.Entites;
+using EuyunMakkah.Domain.Enums;
+using EuyunMakkah.Domain.Shared.ErrorComponents;
+using EuyunMakkah.Service.DetectedImg.DTOs;
+using Mapster;
+namespace EuyunMakkah.Service.DetectedImg
+{
+    public class DetectedImageService : IDetectedImageService
+    {
+        private readonly IDetectedImageReposiotry _detectedImageReposiotry;
+        private readonly IUnitOfWork _unitOfWork;
+
+        public DetectedImageService(IDetectedImageReposiotry detectedImageReposiotry, IUnitOfWork unitOfWork)
+        {
+            _detectedImageReposiotry = detectedImageReposiotry;
+            _unitOfWork = unitOfWork;
+        }
+
+        public async Task<Result> AddAsync(AddDetectedImageDTO dto)
+        {
+            try
+            {
+                await _detectedImageReposiotry.AddAsync(dto.Adapt<DetectedImage>());
+                return await _unitOfWork.SaveChangesAsync()? Result.Success() : Result.Failure(AppError.EfCore.CanNotSaveChanges);
+            }
+            catch
+            {
+                return Result.Failure(AppError.Common.Failure);
+            }
+        }
+
+        public async Task<Result<DashboardStatusDTO>> GetDashboardStatsAsync()
+        {
+            try
+            {
+                var images = await _detectedImageReposiotry.GetAllAsync();
+
+                if (images is null || !images.Any())
+                    return Result.Failure<DashboardStatusDTO>(AppError.Common.NotFound);
+
+                var total = images.Count();
+                var processed = images.Count(x => x.Status == GarbageStatus.Processed);
+                var unprocessed = total - processed;
+
+                var stats = new DashboardStatusDTO
+                {
+                    TotalGarbges = total,
+                    TotalProcessdGarbges = processed,
+                    TotalUnProcessdGarbges = unprocessed
+                };
+
+                return Result.Success(stats);
+            }
+            catch
+            {
+                return Result.Failure<DashboardStatusDTO>(AppError.Common.Failure);
+            }
+        }
+
+        public async Task<Result<List<GarbageRecordDTO>>> GetGarbageRecordsAsync()
+        {
+            try
+            {
+                var images = await _detectedImageReposiotry.GetAllAsync();
+
+                if (images is null || !images.Any())
+                    return Result.Failure<List<GarbageRecordDTO>>(AppError.Common.NotFound);
+
+                var dtoList = images.Adapt<List<GarbageRecordDTO>>();
+
+                return Result.Success(dtoList);
+            }
+            catch
+            {
+                return Result.Failure<List<GarbageRecordDTO>>(AppError.Common.Failure);
+            }
+        }
+
+        public async Task<Result<GarbageDetailDTO>> GetGarbageDetailByIdAsync(int id)
+        {
+            try
+            {
+                var entity = await _detectedImageReposiotry.GetGarbageDetailByIdAsync(id);
+
+                if (entity is null)
+                    return Result.Failure<GarbageDetailDTO>(AppError.Common.NotFound);
+
+                var dto = entity.Adapt<GarbageDetailDTO>();
+
+                return Result.Success(dto);
+            }
+            catch
+            {
+                return Result.Failure<GarbageDetailDTO>(AppError.Common.Failure);
+            }
+        }
+
+
+    }
+}

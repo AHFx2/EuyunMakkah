@@ -1,0 +1,61 @@
+﻿using Drosy.Api.Commons.Responses;
+using EuyunMakkah.Service.DetectedImg;
+using EuyunMakkah.Service.DetectedImg.DTOs;
+using Microsoft.AspNetCore.Mvc;
+
+namespace EuyunMakkah.API.Controllers
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    public class DetectedImagesController : ControllerBase
+    {
+        private readonly IDetectedImageService _detectedImageService;
+
+        public DetectedImagesController(IDetectedImageService detectedImageService)
+        {
+            _detectedImageService = detectedImageService;
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> AddDetectedImage(AddDetectedImageDTO dto)
+        {
+            var result = await _detectedImageService.AddAsync(dto);
+            if (result.IsSuccess)
+                return ApiResponseFactory.SuccessResponse("DetectedImage Saved Sunccfully");
+
+            return ApiResponseFactory.BadRequestResponse("AddDetectedImage", result.Error.Message);
+        }
+
+        [HttpGet("dashboard-stats")]
+        public async Task<IActionResult> GetDashboardStats()
+        {
+            var result = await _detectedImageService.GetDashboardStatsAsync();
+            if (result.IsSuccess)
+                return ApiResponseFactory.SuccessResponse<DashboardStatusDTO>(result.Value);
+
+            return ApiResponseFactory.BadRequestResponse("GetDashboardStats", result.Error.Message);
+        }
+
+        [HttpGet("records")]
+        public async Task<IActionResult> GetGarbageRecords()
+        {
+            var result = await _detectedImageService.GetGarbageRecordsAsync();
+
+            if (result.IsSuccess)
+                return ApiResponseFactory.SuccessResponse(result.Value);
+
+            return ApiResponseFactory.FromFailure(result, nameof(GetGarbageRecords));
+        }
+
+        [HttpGet("records/{id:int}")]
+        public async Task<IActionResult> GetGarbageDetail(int id)
+        {
+            var result = await _detectedImageService.GetGarbageDetailByIdAsync(id);
+
+            if (result.IsSuccess)
+                return ApiResponseFactory.SuccessResponse(result.Value);
+
+            return ApiResponseFactory.FromFailure(result, nameof(GetGarbageDetail));
+        }
+    }
+}
