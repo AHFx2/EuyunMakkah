@@ -13,10 +13,12 @@ namespace EuyunMakkah.API.Controllers
     public class DetectedImagesController : ControllerBase
     {
         private readonly IDetectedImageService _detectedImageService;
+        private readonly IHubContext<DetectionNotifierHub> _hubContext;
 
-        public DetectedImagesController(IDetectedImageService detectedImageService)
+        public DetectedImagesController(IDetectedImageService detectedImageService, IHubContext<DetectionNotifierHub> hubContext)
         {
             _detectedImageService = detectedImageService;
+            _hubContext = hubContext;
         }
 
         [HttpPost]
@@ -25,6 +27,11 @@ namespace EuyunMakkah.API.Controllers
             var result = await _detectedImageService.AddAsync(dto);
             if (result.IsSuccess)
             {
+                var record = await _detectedImageService.GetGarbageRecordAsync(result.Value);
+                if (record.IsSuccess)
+                {
+                    await _hubContext.Clients.All.SendAsync("RecivedGarbageRecord", record.Value);
+                }
                 return ApiResponseFactory.SuccessResponse("DetectedImage Saved Sunccfully");
             }
             

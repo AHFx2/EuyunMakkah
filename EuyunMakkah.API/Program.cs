@@ -1,5 +1,6 @@
 using EuyunMakkah.API.Extensions.DependencyInjection;
 using EuyunMakkah.API.Filters;
+using EuyunMakkah.API.Hubs;
 using Microsoft.Extensions.DependencyInjection;
 
 
@@ -19,17 +20,23 @@ builder.Services.AddInfrastructureServices(builder.Configuration);
 builder.Services.AddApplicationServices(builder.Configuration);
 
 
-builder.Services.AddSignalR();
+builder.Services.AddSignalR(configure =>
+{
+    configure.EnableDetailedErrors = true;
+});
 
 #region Cors Configuration
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy("EuyunMakkah",
-        CorsPolicyBuilder =>
-        {
-            CorsPolicyBuilder.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader();
-        });
+    options.AddPolicy("EuyunMakkah", policy =>
+    {
+        policy
+            .AllowAnyOrigin()
+            .AllowAnyMethod()
+            .AllowAnyHeader();
+    });
 });
+
 #endregion
 
 var app = builder.Build();
@@ -43,6 +50,10 @@ if (app.Environment.IsDevelopment())
         options.SwaggerEndpoint("/openapi/v1.json", "api")
     );
 }
+
+
+app.MapHub<DetectionNotifierHub>("/detectionNotifierHub");
+
 
 app.UseCors("EuyunMakkah");
 //app.UseHttpsRedirection();
