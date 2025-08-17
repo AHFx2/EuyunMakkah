@@ -6,6 +6,7 @@ using EuyunMakkah.Domain.Enums;
 using EuyunMakkah.Domain.Shared.ErrorComponents;
 using EuyunMakkah.Service.DetectedImg.DTOs;
 using EuyunMakkah.Service.DetectedImg.Interfaces;
+using EuyunMakkah.Service.ImagesHandelr;
 using Mapster;
 namespace EuyunMakkah.Service.DetectedImg
 {
@@ -13,18 +14,22 @@ namespace EuyunMakkah.Service.DetectedImg
     {
         private readonly IDetectedImageReposiotry _detectedImageReposiotry;
         private readonly IUnitOfWork _unitOfWork;
+        private readonly ImageService _imageService;
 
-        public DetectedImageService(IDetectedImageReposiotry detectedImageReposiotry, IUnitOfWork unitOfWork)
+        public DetectedImageService(IDetectedImageReposiotry detectedImageReposiotry, IUnitOfWork unitOfWork, ImageService imageService)
         {
             _detectedImageReposiotry = detectedImageReposiotry;
             _unitOfWork = unitOfWork;
+            this._imageService = imageService;
         }
 
         public async Task<Result<int>> AddAsync(AddDetectedImageDTO dto)
         {
             try
             {
+
                 var entity = dto.Adapt<DetectedImage>();
+                entity.Image = await this._imageService.SaveImageAsync(dto.Image);
                 await _detectedImageReposiotry.AddAsync(entity);
                 return await _unitOfWork.SaveChangesAsync()? Result.Success(entity.Id) : Result.Failure<int>(AppError.EfCore.CanNotSaveChanges);
             }

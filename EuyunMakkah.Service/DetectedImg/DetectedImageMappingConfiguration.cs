@@ -24,7 +24,7 @@ namespace EuyunMakkah.Service.DetectedImg
 
 
             config.NewConfig<DetectedImage, GarbageDetailDTO>()
-                .Map(dest => dest.ImageBase64, src => src.Image)
+                .Map(dest => dest.Image, src => src.Image)
                 .Map(dest => dest.Status, src => src.Status.ToString())
                 .Map(dest => dest.Location, src => new Location
                 {

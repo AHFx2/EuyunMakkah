@@ -22,7 +22,8 @@ namespace EuyunMakkah.API.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> AddDetectedImage(AddDetectedImageDTO dto)
+        [Consumes("multipart/form-data")]
+        public async Task<IActionResult> AddDetectedImage([FromForm]AddDetectedImageDTO dto)
         {
             var result = await _detectedImageService.AddAsync(dto);
             if (result.IsSuccess)

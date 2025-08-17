@@ -1,5 +1,6 @@
 ﻿using EuyunMakkah.Service.DetectedImg;
 using EuyunMakkah.Service.DetectedImg.Interfaces;
+using EuyunMakkah.Service.ImagesHandelr;
 using Mapster;
 
 namespace EuyunMakkah.API.Extensions.DependencyInjection
@@ -18,6 +19,7 @@ namespace EuyunMakkah.API.Extensions.DependencyInjection
 
             #region Custom Services
             services.AddScoped<IDetectedImageService, DetectedImageService>();
+            services.AddScoped<ImageService>();
             #endregion
 
             //#region JWT Registration
